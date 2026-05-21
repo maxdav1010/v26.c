@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1f3d2b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>Cubons V26C</title>
+</head>
+<body>
+<header><div class="header-line"><div><h1>Cubons V26C</h1><p>cubage en direct puis export en quittant la parcelle</p><div id="sessionBadge" class="session-badge">Session active</div></div><div class="mode-toggles"><button id="gloveToggle" class="glove-toggle">🌧️ Pluie</button><button id="bigFingerToggle" class="glove-toggle">🖐️ Gros doigts</button></div></div></header>
+<nav>
+<button data-tab="modeEmploi">Mode d'emploi</button>
+  <button data-tab="sessions">Sessions</button>
+  <button data-tab="parametrages">Paramétrages</button>
+  <button data-tab="saisie">Saisie</button>
+  <button data-tab="synthese">Synthèse</button>
+  
+</nav>
+<main>
+<section id="sessions" class="tab">
+  <div class="card">
+    <h2>Sessions sauvegardées</h2>
+    <p class="muted">Chaque chantier est sauvegardé automatiquement. Vous pouvez commencer une autre propriété puis revenir ici pour reprendre une saisie.</p>
+    <button id="newSession" class="primary">+ Nouvelle session</button>
+    <div id="sessionsList"></div>
+  </div>
+</section>
+
+<section id="parametrages" class="tab">
+  <div class="card">
+    <h2>Paramétrages du chantier</h2>
+    <label>Chantier / parcelle</label>
+    <input id="chantier" placeholder="ex : Forêt + parcelle" />
+    <label>Martelage / estimation</label>
+    <input id="martelage" placeholder="Ex : Prénom et Nom" />
+    <label>Observations / points importants</label>
+    <textarea id="observations" placeholder="Observations importantes"></textarea>
+    <label>Entrée libre</label>
+    <textarea id="libre" placeholder="Champ libre"></textarea>
+    <p class="muted">Ces informations seront reprises dans la feuille Excel “Paramétrages”.</p>
+
+    <hr class="soft-sep">
+    <h2>Type de cubage</h2>
+    <label>Mode d’export</label>
+    <select id="cubageType">
+      <option value="feuillus">Feuillus</option>
+      <option value="resineux">Résineux</option>
+<option value="mixte">Feuillus + Résineux</option>
+    </select>
+    <div id="resineuxSettings" class="picker hidden">
+      <h2>🌲 Tarifs résineux par essence</h2>
+      <p class="muted">Choisissez une essence, renseignez H45, Cubons calcule V45 et propose le tarif Schaeffer rapide.</p>
+
+      <label>Essence résineuse</label>
+      <select id="resineuxEssenceChoix">
+<option value="Pin sylvestre">Pin sylvestre</option>
+<option value="Pin maritime">Pin maritime</option>
+<option value="Pin laricio">Pin laricio</option>
+<option value="Pin noir">Pin noir</option>
+<option value="Pin Weymouth">Pin Weymouth</option>
+<option value="Pin cembro">Pin cembro</option>
+<option value="Pin d’Alep">Pin d’Alep</option>
+<option value="Pin pignon">Pin pignon</option>
+<option value="Douglas">Douglas</option>
+<option value="Épicéa commun">Épicéa commun</option>
+<option value="Épicéa de Sitka">Épicéa de Sitka</option>
+<option value="Sapin pectiné">Sapin pectiné</option>
+<option value="Sapin de Nordmann">Sapin de Nordmann</option>
+<option value="Sapin de Vancouver">Sapin de Vancouver</option>
+<option value="Mélèze d’Europe">Mélèze d’Europe</option>
+<option value="Mélèze du Japon">Mélèze du Japon</option>
+<option value="Mélèze hybride">Mélèze hybride</option>
+<option value="Cèdre de l’Atlas">Cèdre de l’Atlas</option>
+<option value="Cèdre du Liban">Cèdre du Liban</option>
+<option value="Cèdre de l’Himalaya">Cèdre de l’Himalaya</option>
+<option value="Cyprès">Cyprès</option>
+<option value="Thuya">Thuya</option>
+<option value="Séquoia">Séquoia</option>
+      </select>
+
+      <label>H45 — hauteur moyenne des arbres de 45 cm</label>
+      <input id="resineuxH45" type="number" step="0.1" min="0" placeholder="Ex : 18">
+
+      <p class="muted" id="resineuxV22review">V45 : — · Tarif proposé : —</p>
+
+      <label>Tarif Schaeffer rapide retenu</label>
+      <select id="resineuxTarif"></select>
+
+      <button id="calcResineuxTarif" class="secondary" type="button">Valider ce tarif</button>
+
+      <h3>Tarifs configurés</h3>
+      <div id="resineuxTarifsConfigured" class="resineux-table"></div>
+    </div></div>
+</section>
+
+<section id="saisie" class="tab">
+  <div class="card" id="parcelleCard">
+    <div class="section-head">
+      <h2>Parcelle forestière</h2>
+      <button id="addParcelle" class="mini plus" title="Ajouter une parcelle">+</button>
+    </div>
+    <div id="parcelles" class="grid buttons"></div>
+  </div>
+  <div class="card" id="essenceCard">
+    <h2>Essence</h2>
+    <div id="essences" class="grid essence-grid buttons"></div>
+    <div id="essencePicker" class="picker hidden">
+      <label>Ajouter une essence à l’écran principal</label>
+      <select id="essenceSelect"></select>
+      <button id="confirmEssence" class="secondary">Ajouter cette essence</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>État / qualité optionnelle</h2>
+    <div id="qualites" class="grid essence-grid buttons"></div><p class="muted quality-resume">Sélection : <span id="qualiteResume">sain</span></p>
+    <div id="qualitePicker" class="picker hidden">
+      <label>Ajouter un état / une qualité</label>
+      <select id="qualiteSelect"></select>
+      <input id="qualiteInput" type="text" placeholder="Ou saisir un nouvel état">
+      <button id="confirmQualite" class="secondary">Ajouter cette qualité</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Diamètre à 1,30 m <span id="diametreValue">—</span> cm</h2>
+    <div id="diametres" class="grid diameter-grid small buttons"></div>
+  </div>
+  <div class="card">
+    <h2>Hauteur bois d’œuvre <span id="hauteurValue">—</span> m</h2>
+    <div id="hauteurs" class="grid small buttons"></div>
+  </div>
+  <div class="card" id="cheneSupCard">
+    <h2>Chêne supérieur</h2>
+    <div id="supOptions">
+      <h3>Hauteur qualité supérieure <span id="supHauteurValue">—</span> m</h3>
+      <div id="supHauteurs" class="grid small buttons"></div>
+    </div>
+  </div>
+  <div class="card result">
+    <h2>Prévisualisation</h2>
+    <div id="preview">Sélectionnez une essence, un diamètre et une hauteur.</div>
+    <button id="addTree" class="primary">Ajouter l’arbre</button><button id="duplicateTree" class="secondary">🔁 Dupliquer dernier arbre</button><button id="cancelEdit" class="secondary hidden">Annuler la modification</button><div id="feedbackToast" class="feedback-toast hidden"></div>
+  </div>
+  <div class="card">
+    <h2>Derniers arbres modifiables</h2>
+    <div id="lastTrees"></div>
+  </div>
+</section>
+<section id="synthese" class="tab">
+  <div class="card"><h2>Synthèse par essence</h2><div id="summary"></div></div>
+  <div class="card"><h2>Feuilles Excel prévues</h2><p class="muted">Feuillus : export dans le modèle feuillus. Résineux : export dans le modèle résineux, en nombre d’arbres par diamètre et numéro de tarif Schaeffer rapide.</p><div id="exportPlan"></div></div>
+  <div class="card actions">
+    <div class="lock-panel"><span id="lockStatus" class="status open">Session en cours</span><button id="toggleLock" class="secondary">Verrouiller la session</button></div>
+    <button id="exportModele" class="primary">Exporter vers le modèle Excel</button>
+    <button id="exportCsv">Exporter CSV de contrôle</button>
+    <button id="printPdf">Exporter PDF</button>
+    <button id="clearAll" class="danger">⚠️ Réinitialisation de la session</button>
+  </div>
+  <div class="card"><h2>Historique des exports</h2><div id="exportHistory"></div></div>
+</section>
+
+
+<section id="modeEmploi" class="tab active">
+  <div class="guide-hero">
+    <h2>🌲 Bienvenue dans Cubons V26C</h2>
+    <p>Saisir vite, éviter les erreurs, puis exporter dans le bon tableur.</p>
+  </div>
+  <div class="guide-grid">
+    <div class="guide-card"><h3>⚡ Démarrer</h3><p>Créez ou reprenez une session. Les données sont sauvegardées automatiquement.</p></div>
+    <div class="guide-card"><h3>🌳 Feuillus</h3><p>Diamètre + hauteur. Export vers le modèle feuillus.</p></div>
+    <div class="guide-card"><h3>🌲 Résineux</h3><p>À la première essence résineuse, Cubons demande la hauteur moyenne des 45 cm et propose un tarif Schaeffer rapide.</p></div>
+    <div class="guide-card"><h3>🌳🌲 Mixte</h3><p>Le mode Feuillus + Résineux génère deux fichiers distincts.</p></div>
+    <div class="guide-card"><h3>📤 Export</h3><p>Les résineux sont exportés en nombres d’arbres uniquement, dans la colonne du tarif retenu.</p></div>
+    <div class="guide-card"><h3>💡 Terrain</h3><p>Dupliquer, corriger dans la liste, utiliser les modes tactiles si besoin.</p></div>
+  </div>
+</section>
+
+<section id="printArea" class="print-only"></section>
+</main>
+<script src="jszip.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
